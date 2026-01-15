@@ -1357,7 +1357,7 @@
             <!-- Footer -->
             <div class="footer">
                 <p>© 2024 Construction Daily Report System - Gerai Bersepadu Beluru</p>
-                <p style="font-size: 0.8rem; margin-top: 5px;">Version 2.1 | All data stored locally on your device</p>
+                <p style="font-size: 0.8rem; margin-top: 5px;">Version 2.2 | All data stored locally on your device</p>
             </div>
         </div>
         
@@ -1906,134 +1906,7 @@
             }
         }
         
-        // ==================== WHATSAPP SHARING FUNCTIONALITY ====================
-        
-        function showShareOptions() {
-            if (!lastGeneratedReport) {
-                showToast('Please generate a report first', 'error');
-                return;
-            }
-            openModal('shareModal');
-        }
-        
-        function getReportTextForSharing() {
-            if (!lastGeneratedReport) {
-                return '';
-            }
-            
-            // Split by new line
-            let lines = lastGeneratedReport.split('\n');
-            
-            // Remove the last two lines (the "--- End of Report ---" and the "Report Generated" line)
-            let contentWithoutFooter = lines.slice(0, -2).join('\n');
-            
-            // If the contentWithoutFooter is less than 2000 characters, return it.
-            if (contentWithoutFooter.length <= 2000) {
-                return contentWithoutFooter;
-            } else {
-                // Generate a summary for sharing
-                return generateShareSummary();
-            }
-        }
-        
-        function generateShareSummary() {
-            const projectTitle = document.getElementById('projectTitle').value;
-            const date = appData.currentDate;
-            const formattedDate = formatDate(date);
-            const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' });
-
-            const weatherData = getWeatherData();
-            const weather = weatherData.length > 0 ? weatherData[0].condition : 'N/A';
-
-            const totalManpower = appData.manpower.reduce((sum, person) => sum + person.value, 0);
-
-            const activities = getListValues('activityList');
-            const activitiesText = activities.length > 0 ? activities.slice(0, 2).map((act, i) => `${i+1}. ${act}`).join('\n') : 'No Activity';
-
-            const remarks = getListValues('remarksList');
-            const remarksText = remarks.length > 0 ? remarks.slice(0, 2).map((rem, i) => `${i+1}. ${rem}`).join('\n') : 'N/A';
-
-            let summary = `🏗️ *CONSTRUCTION DAILY REPORT*\n\n`;
-            summary += `*Project:* ${projectTitle}\n`;
-            summary += `*Date:* ${formattedDate} (${dayOfWeek})\n`;
-            summary += `*Weather:* ${weather}\n\n`;
-            summary += `*Total Manpower:* ${totalManpower} persons\n\n`;
-            summary += `*Main Activities:*\n${activitiesText}\n\n`;
-            summary += `*Remarks:*\n${remarksText}\n\n`;
-            summary += `📋 *Full report available in the Construction Daily Report System*\n`;
-            summary += `📍 Gerai Bersepadu Beluru`;
-
-            return summary;
-        }
-        
-        function shareViaWhatsApp() {
-            const shareText = getReportTextForSharing();
-            if (!shareText) {
-                showToast('Please generate a report first', 'error');
-                return;
-            }
-
-            // Encode the text for URL
-            const encodedText = encodeURIComponent(shareText);
-            const whatsappUrl = `https://wa.me/?text=${encodedText}`;
-
-            // Open in a new window
-            window.open(whatsappUrl, '_blank');
-            
-            closeModal();
-            showToast('Opening WhatsApp...', 'info');
-        }
-        
-        function shareViaTelegram() {
-            const shareText = getReportTextForSharing();
-            if (!shareText) {
-                showToast('Please generate a report first', 'error');
-                return;
-            }
-
-            const encodedText = encodeURIComponent(shareText);
-            const telegramUrl = `https://t.me/share/url?url=&text=${encodedText}`;
-
-            window.open(telegramUrl, '_blank');
-            closeModal();
-            showToast('Opening Telegram...', 'info');
-        }
-        
-        function shareViaEmail() {
-            const shareText = getReportTextForSharing();
-            if (!shareText) {
-                showToast('Please generate a report first', 'error');
-                return;
-            }
-
-            const date = appData.currentDate;
-            const formattedDate = formatDateForFile(date);
-            const subject = `Construction Daily Report - ${formattedDate}`;
-            const body = shareText;
-            
-            const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            
-            window.open(mailtoUrl, '_blank');
-            closeModal();
-            showToast('Opening email client...', 'info');
-        }
-        
-        function shareViaSMS() {
-            const shareText = getReportTextForSharing();
-            if (!shareText) {
-                showToast('Please generate a report first', 'error');
-                return;
-            }
-
-            const encodedText = encodeURIComponent(shareText);
-            const smsUrl = `sms:?body=${encodedText}`;
-            
-            window.open(smsUrl, '_blank');
-            closeModal();
-            showToast('Opening SMS app...', 'info');
-        }
-        
-        // A4 PDF Report Generation
+        // ==================== AMENDED: A4 PDF REPORT GENERATION WITHOUT SEPARATE WEATHER FIELD ====================
         function generateA4PDF() {
             try {
                 // Create new jsPDF instance in A4 portrait
@@ -2087,20 +1960,11 @@
                 doc.text(projectLines, margin, yPos + 5);
                 yPos += (projectLines.length * 6) + 10;
                 
-                // ==================== BASIC INFO ====================
+                // ==================== DATE SECTION ====================
                 doc.setFont('helvetica', 'bold');
                 doc.text('Date:', margin, yPos);
                 doc.setFont('helvetica', 'normal');
                 doc.text(`${formattedDate} (${dayOfWeek})`, margin + 20, yPos);
-                
-                doc.setFont('helvetica', 'bold');
-                doc.text('Weather:', margin + 90, yPos);
-                doc.setFont('helvetica', 'normal');
-                if (weatherData.length > 0) {
-                    doc.text(weatherData[0].condition, margin + 115, yPos);
-                } else {
-                    doc.text('N/A', margin + 115, yPos);
-                }
                 yPos += 10;
                 
                 // ==================== WEATHER DETAILS ====================
@@ -2452,7 +2316,7 @@
             }
         }
         
-        // Update PDF Preview
+        // ==================== AMENDED: UPDATE PDF PREVIEW WITHOUT SEPARATE WEATHER FIELD ====================
         function updatePreview() {
             try {
                 const preview = document.getElementById('pdfPreview');
@@ -2487,19 +2351,13 @@
                             <div>${projectTitle}</div>
                         </div>
                         
-                        <div class="preview-section" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                            <div>
-                                <div class="preview-section-title">DATE</div>
-                                <div>${formattedDate} (${dayOfWeek})</div>
-                            </div>
-                            <div>
-                                <div class="preview-section-title">WEATHER</div>
-                                <div>${weatherData.length > 0 ? weatherData[0].condition : 'N/A'}</div>
-                            </div>
+                        <div class="preview-section">
+                            <div class="preview-section-title">DATE</div>
+                            <div>${formattedDate} (${dayOfWeek})</div>
                         </div>
                 `;
                 
-                // Weather details
+                // Weather details (if available)
                 if (weatherData.length > 0) {
                     previewHTML += `
                         <div class="preview-section">
@@ -2624,6 +2482,133 @@
                 console.error('Preview error:', error);
                 showToast('Error updating preview: ' + error.message, 'error');
             }
+        }
+        
+        // ==================== WHATSAPP SHARING FUNCTIONALITY ====================
+        
+        function showShareOptions() {
+            if (!lastGeneratedReport) {
+                showToast('Please generate a report first', 'error');
+                return;
+            }
+            openModal('shareModal');
+        }
+        
+        function getReportTextForSharing() {
+            if (!lastGeneratedReport) {
+                return '';
+            }
+            
+            // Split by new line
+            let lines = lastGeneratedReport.split('\n');
+            
+            // Remove the last two lines (the "--- End of Report ---" and the "Report Generated" line)
+            let contentWithoutFooter = lines.slice(0, -2).join('\n');
+            
+            // If the contentWithoutFooter is less than 2000 characters, return it.
+            if (contentWithoutFooter.length <= 2000) {
+                return contentWithoutFooter;
+            } else {
+                // Generate a summary for sharing
+                return generateShareSummary();
+            }
+        }
+        
+        function generateShareSummary() {
+            const projectTitle = document.getElementById('projectTitle').value;
+            const date = appData.currentDate;
+            const formattedDate = formatDate(date);
+            const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' });
+
+            const weatherData = getWeatherData();
+            const weather = weatherData.length > 0 ? weatherData[0].condition : 'N/A';
+
+            const totalManpower = appData.manpower.reduce((sum, person) => sum + person.value, 0);
+
+            const activities = getListValues('activityList');
+            const activitiesText = activities.length > 0 ? activities.slice(0, 2).map((act, i) => `${i+1}. ${act}`).join('\n') : 'No Activity';
+
+            const remarks = getListValues('remarksList');
+            const remarksText = remarks.length > 0 ? remarks.slice(0, 2).map((rem, i) => `${i+1}. ${rem}`).join('\n') : 'N/A';
+
+            let summary = `🏗️ *CONSTRUCTION DAILY REPORT*\n\n`;
+            summary += `*Project:* ${projectTitle}\n`;
+            summary += `*Date:* ${formattedDate} (${dayOfWeek})\n`;
+            summary += `*Weather:* ${weather}\n\n`;
+            summary += `*Total Manpower:* ${totalManpower} persons\n\n`;
+            summary += `*Main Activities:*\n${activitiesText}\n\n`;
+            summary += `*Remarks:*\n${remarksText}\n\n`;
+            summary += `📋 *Full report available in the Construction Daily Report System*\n`;
+            summary += `📍 Gerai Bersepadu Beluru`;
+
+            return summary;
+        }
+        
+        function shareViaWhatsApp() {
+            const shareText = getReportTextForSharing();
+            if (!shareText) {
+                showToast('Please generate a report first', 'error');
+                return;
+            }
+
+            // Encode the text for URL
+            const encodedText = encodeURIComponent(shareText);
+            const whatsappUrl = `https://wa.me/?text=${encodedText}`;
+
+            // Open in a new window
+            window.open(whatsappUrl, '_blank');
+            
+            closeModal();
+            showToast('Opening WhatsApp...', 'info');
+        }
+        
+        function shareViaTelegram() {
+            const shareText = getReportTextForSharing();
+            if (!shareText) {
+                showToast('Please generate a report first', 'error');
+                return;
+            }
+
+            const encodedText = encodeURIComponent(shareText);
+            const telegramUrl = `https://t.me/share/url?url=&text=${encodedText}`;
+
+            window.open(telegramUrl, '_blank');
+            closeModal();
+            showToast('Opening Telegram...', 'info');
+        }
+        
+        function shareViaEmail() {
+            const shareText = getReportTextForSharing();
+            if (!shareText) {
+                showToast('Please generate a report first', 'error');
+                return;
+            }
+
+            const date = appData.currentDate;
+            const formattedDate = formatDateForFile(date);
+            const subject = `Construction Daily Report - ${formattedDate}`;
+            const body = shareText;
+            
+            const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            window.open(mailtoUrl, '_blank');
+            closeModal();
+            showToast('Opening email client...', 'info');
+        }
+        
+        function shareViaSMS() {
+            const shareText = getReportTextForSharing();
+            if (!shareText) {
+                showToast('Please generate a report first', 'error');
+                return;
+            }
+
+            const encodedText = encodeURIComponent(shareText);
+            const smsUrl = `sms:?body=${encodedText}`;
+            
+            window.open(smsUrl, '_blank');
+            closeModal();
+            showToast('Opening SMS app...', 'info');
         }
         
         // Monthly Summary
